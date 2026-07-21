@@ -1,0 +1,105 @@
+site_name: QA Diário em Radioterapia — Documentação Técnica
+site_description: Documentação técnica do backend (Google Apps Script) e frontend (React) do Sistema de QA Diário em Radioterapia.
+site_author: Sistema QA Diário em Radioterapia
+copyright: "© 2026 — Documentação técnica de manutenção"
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: Alternar para tema claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Alternar para tema escuro
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    logo: material/radioactive
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+      title: Nesta página
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.caret
+  - pymdownx.mark
+  - pymdownx.tilde
+
+nav:
+  - Início: index.md
+  - Backend (API):
+      - Visão geral: backend/index.md
+      - Arquitetura: backend/arquitetura.md
+      - "Config.gs — Configuração central": backend/config.md
+      - "Response.gs — Padronização de respostas": backend/response.md
+      - "Validation.gs — Validações": backend/validation.md
+      - "QaService.gs — Regras de negócio": backend/qaservice.md
+      - "Code.gs — Endpoints da API": backend/code.md
+      - Autenticação por token: backend/autenticacao.md
+      - Referência dos endpoints: backend/endpoints.md
+      - Estrutura da planilha: backend/planilha.md
+      - Adicionar uma nova coluna: backend/adicionar-coluna.md
+      - Tratamento de erros: backend/erros.md
+      - Boas práticas: backend/boas-praticas.md
+  - Frontend (React):
+      - Visão geral: frontend/index.md
+      - Arquitetura e camadas: frontend/arquitetura.md
+      - "A fonte da verdade: models/Qa.ts": frontend/fonte-da-verdade.md
+      - Mapa de propagação: frontend/mapa-propagacao.md
+      - Renomear uma coluna existente: frontend/renomear-coluna.md
+      - Adicionar uma nova coluna: frontend/adicionar-coluna.md
+      - Checklist de validação: frontend/checklist.md
+      - Erros comuns: frontend/erros-comuns.md
+      - Modelo de prompt de IA: frontend/prompt-ia.md
+      - Exemplo prático completo: frontend/exemplo-pratico.md
+
+extra:
+  social:
+    - icon: fontawesome/solid/radiation
+      link: https://example.com
