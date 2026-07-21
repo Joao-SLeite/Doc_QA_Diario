@@ -1,0 +1,29 @@
+name: Publicar documentação (MkDocs)
+
+# Roda automaticamente sempre que houver um push na branch "main"
+on:
+  push:
+    branches:
+      - main
+
+# Permissão necessária para o Actions poder publicar na branch gh-pages
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Instalar dependências do MkDocs
+        run: pip install -r requirements.txt
+
+      - name: Build e publicação no GitHub Pages
+        run: mkdocs gh-deploy --force
