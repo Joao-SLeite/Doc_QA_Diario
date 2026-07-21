@@ -1,20 +1,17 @@
 # Autenticação por Token
 
-A autenticação é simples e *stateless*: um token fixo, definido em `Config.gs`, deve acompanhar
+A autenticação é simples e _stateless_: um token fixo, definido em `Config.gs`, deve acompanhar
 toda requisição como parâmetro de query string.
 
 ```text
-GET  https://SEU_DOMINIO/exec?token=sirio123
-POST https://SEU_DOMINIO/exec?token=sirio123
+GET  https://SEU_DOMINIO/exec?token=SEU_TOKEN_AQUI
+POST https://SEU_DOMINIO/exec?token=SEU_TOKEN_AQUI
 ```
 
 Não há sessão, expiração ou múltiplos usuários — é um modelo adequado para uso interno/
 departamental, mas **não deve ser considerado seguro para exposição pública ampla**.
 
-!!! warning "Recomendações de segurança"
-    1. Use um token longo e aleatório, não uma palavra previsível.
-    2. Restrinja o compartilhamento da URL de implantação.
-    3. Considere, no futuro, um esquema de autenticação por usuário caso o sistema cresça.
+!!! warning "Recomendações de segurança" 1. Use um token longo e aleatório, não uma palavra previsível. 2. Restrinja o compartilhamento da URL de implantação. 3. Considere, no futuro, um esquema de autenticação por usuário caso o sistema cresça.
 
 ## Como o frontend usa o token
 
