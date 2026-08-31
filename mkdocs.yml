@@ -1,6 +1,9 @@
 site_name: QA Diário em Radioterapia — Documentação Técnica
-site_description: Documentação técnica do backend (Google Apps Script) e frontend (React) do Sistema de QA Diário em Radioterapia.
+site_description: Documentação técnica do backend (Google Apps Script), da API central de Autenticação e do frontend (React) do Sistema de QA Diário em Radioterapia.
 site_author: Sistema QA Diário em Radioterapia
+site_url: https://Joao-SLeite.github.io/Doc_QA_Diario/
+repo_url: https://github.com/Joao-SLeite/Doc_QA_Diario
+repo_name: Joao-SLeite/Doc_QA_Diario
 copyright: "© 2026 — Documentação técnica de manutenção"
 
 theme:
@@ -60,7 +63,11 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.details
@@ -73,25 +80,33 @@ markdown_extensions:
 
 nav:
   - Início: index.md
-  - Backend (API):
+  - Backend QA Diário (API):
       - Visão geral: backend/index.md
       - Arquitetura: backend/arquitetura.md
       - "Config.gs — Configuração central": backend/config.md
       - "Response.gs — Padronização de respostas": backend/response.md
-      - "Validation.gs — Validações": backend/validation.md
+      - "Validation.gs — Validações e token": backend/validation.md
       - "QaService.gs — Regras de negócio": backend/qaservice.md
       - "Code.gs — Endpoints da API": backend/code.md
-      - Autenticação por token: backend/autenticacao.md
       - Referência dos endpoints: backend/endpoints.md
       - Estrutura da planilha: backend/planilha.md
       - Adicionar uma nova coluna: backend/adicionar-coluna.md
       - Tratamento de erros: backend/erros.md
       - Boas práticas: backend/boas-praticas.md
+  - Autenticação Central (API):
+      - Visão geral: auth-api/index.md
+      - "UserService.gs — Usuários e senhas": auth-api/userservice.md
+      - "Validation.gs — Token assinado (HMAC)": auth-api/validation.md
+      - "Code.gs — Endpoints": auth-api/code.md
+      - Fluxo de senha (criação e reset): auth-api/senha.md
+      - Segurança e boas práticas: auth-api/seguranca.md
   - Frontend (React):
       - Visão geral: frontend/index.md
       - Arquitetura e camadas: frontend/arquitetura.md
       - "A fonte da verdade: models/Qa.ts": frontend/fonte-da-verdade.md
+      - Autenticação no frontend: frontend/autenticacao.md
       - Mapa de propagação: frontend/mapa-propagacao.md
+      - Campos automáticos (Data, Responsável, Status): frontend/campos-automaticos.md
       - Renomear uma coluna existente: frontend/renomear-coluna.md
       - Adicionar uma nova coluna: frontend/adicionar-coluna.md
       - Checklist de validação: frontend/checklist.md
@@ -102,4 +117,4 @@ nav:
 extra:
   social:
     - icon: fontawesome/solid/radiation
-      link: https://example.com
+      link: https://github.com/Joao-SLeite

@@ -1,7 +1,8 @@
 # Documentação — QA Diário em Radioterapia
 
-Site de documentação técnica (MkDocs + Material) do backend (Google Apps Script) e frontend
-(React) do Sistema de QA Diário em Radioterapia.
+Site de documentação técnica (MkDocs + Material) do backend do QA Diário (Google Apps Script),
+da API central de Autenticação (Google Apps Script, projeto separado) e do frontend (React) do
+Sistema de QA Diário em Radioterapia.
 
 ## Como rodar localmente
 
@@ -53,21 +54,23 @@ estáticos (S3, servidor Nginx/Apache, etc.).
 ## Estrutura do projeto
 
 ```text
-qa-docs/
+Doc_QA_Diario/
 ├── mkdocs.yml              # Configuração do site (tema, navegação, plugins)
 ├── requirements.txt
+├── .github/workflows/deploy-docs.yml   # Deploy automático via GitHub Actions
 ├── docs/
 │   ├── index.md            # Página inicial
 │   ├── stylesheets/
 │   │   └── extra.css       # Pequenos ajustes visuais sobre o tema Material
-│   ├── backend/             # Documentação da API (Google Apps Script)
+│   ├── backend/             # Documentação do backend do QA Diário (Apps Script)
+│   ├── auth-api/             # Documentação da API central de Autenticação (Apps Script)
 │   └── frontend/             # Documentação do frontend (React)
 ```
 
 ## Como adicionar uma nova página
 
-1. Crie o arquivo `.md` dentro de `docs/backend/` ou `docs/frontend/` (ou uma nova pasta, se for
-   um novo tópico).
+1. Crie o arquivo `.md` dentro de `docs/backend/`, `docs/auth-api/` ou `docs/frontend/` (ou uma
+   nova pasta, se for um novo tópico).
 2. Adicione uma entrada correspondente em `nav:` dentro de `mkdocs.yml`, apontando para o caminho
    do arquivo.
 3. Rode `mkdocs serve` para conferir o resultado.

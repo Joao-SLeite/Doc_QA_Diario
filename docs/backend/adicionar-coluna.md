@@ -1,9 +1,9 @@
 # Como Adicionar uma Nova Coluna — Passo a Passo
 
 Esta é a operação de manutenção mais comum no sistema. Como o backend não é dinâmico por design
-(isso permite validação forte e tipos explícitos), uma nova coluna precisa ser declarada em pontos
-específicos. Abaixo, um roteiro completo usando como exemplo uma coluna hipotética **"Dose de
-Referência (cGy)"**, do tipo numérico.
+(isso permite validação forte e tipos explícitos), uma nova coluna precisa ser declarada em
+pontos específicos. Abaixo, um roteiro completo usando como exemplo uma coluna hipotética
+**"Dose de Referência (cGy)"**, do tipo numérico e obrigatório para todo equipamento.
 
 ## Passo 1 — Adicionar a coluna na planilha
 
@@ -12,65 +12,62 @@ Insira a nova coluna na planilha, na posição desejada. **A ordem importa**: el
 
 ## Passo 2 — Config.gs (obrigatório)
 
-Este é o único arquivo que **sempre** precisa ser alterado. Adicione o nome exato da coluna em
-`COLUMNS`, na mesma posição da planilha:
+Adicione o nome exato da coluna em `COLUMNS`, na mesma posição da planilha:
 
-```javascript hl_lines="6"
+```javascript hl_lines="4"
 const COLUMNS = [
   "ID", "Timestamp", "Data", "Equipamento", "Responsável",
-  "Áudio/Visual", "Temperatura (°C)", "Umidade (%)",
-  "Pressão Gás (psi)",
+  "Pessão do Gás SF6", "Temperatura Chiller", "Pessão do Chiller",
   "Dose de Referência (cGy)",   // <- nova coluna
-  "Porta", "Beam Off", "..."
+  "Temperatura Sala", "Umidade Sala", "..."
 ];
 ```
 
-Em seguida, classifique a coluna em uma das listas auxiliares, conforme o tipo:
+Em seguida, classifique a coluna:
 
-- **Numérica** → adicione em `NUMERIC_COLUMNS` (validação e formatação de número são aplicadas
-  automaticamente).
+- **Numérica, obrigatória para todo equipamento** → adicione em `NUMERIC_COLUMNS`.
+- **Numérica, só para um equipamento específico** → adicione em `EQUIPMENT_ONLY_NUMERIC_COLUMNS`
+  (mesmo padrão de `"Pessão do Chiller"`).
 - **Checklist OK/NOK** → adicione em `CHECKLIST_COLUMNS`.
-- **Texto livre** → não precisa entrar em nenhuma lista auxiliar; será tratada como texto por
-  padrão.
+- **Texto livre** → não precisa entrar em nenhuma lista auxiliar.
 
 ```javascript hl_lines="4"
 const NUMERIC_COLUMNS = [
-  "Temperatura (°C)", "Umidade (%)", "Pressão Gás (psi)",
+  "Pessão do Gás SF6", "Temperatura Chiller",
   "Dose de Referência (cGy)",   // <- nova coluna numérica
-  "Iso Lat (mm)", "Iso Vert (mm)", "Iso Long (mm)"
+  "Temperatura Sala", "Umidade Sala", "..."
 ];
 ```
 
 !!! success "Não precisa editar QaService.gs nem Validation.gs"
-    Após esta alteração, `QaService.gs` e `Validation.gs` já tratam a nova coluna automaticamente —
-    ambos leem essas listas dinamicamente, então **não é necessário editá-los** para os casos
-    comuns (campo numérico ou checklist).
+    `QaService.gs` e `Validation.gs` leem essas listas dinamicamente — não é necessário editá-los
+    para os casos comuns (campo numérico, condicional por equipamento, ou checklist).
 
 ## Passo 3 — Validation.gs (apenas em casos especiais)
 
-Só é necessário editar este arquivo se a nova coluna exigir uma regra de validação **fora do
-padrão** — por exemplo, um campo de texto obrigatório (que não seja numérico nem checklist), ou
-uma lista fixa de valores permitidos (como é feito hoje para `Status Geral`). Nesses casos,
-adicione a regra dentro de `validateQaRecord()`, seguindo o padrão já usado para
-`requiredTextFields` ou para `STATUS_VALUES`.
+Só é necessário editar este arquivo se a nova coluna exigir uma regra **fora do padrão** — por
+exemplo, uma lista fixa de valores permitidos diferente de OK/NOK (como `EQUIPAMENTOS` ou
+`STATUS_VALUES`). Siga o padrão já usado para a validação de `Equipamento`.
 
-## Passo 4 — Nenhuma alteração necessária em Code.gs ou Response.gs
+## Passo 4 — QaService.gs (só se a coluna precisar ser calculada, não digitada)
 
-Esses dois arquivos são agnósticos à estrutura de dados — eles apenas orquestram o fluxo (receber
-requisição, validar, chamar o serviço, formatar resposta) e não fazem referência a nomes de
-colunas específicos.
+Se a nova coluna deve ser **preenchida automaticamente pelo backend** (como `Data`,
+`Responsável` e `Status Geral` hoje), adicione um `if (column === "...")` dentro do
+`COLUMNS.map()` de `createQaRecord`/`updateQaRecord`, seguindo o mesmo padrão dessas três. Se for
+um campo normal, digitado pelo usuário, **nenhuma alteração é necessária aqui**.
 
-## Passo 5 — Publicar nova versão
+## Passo 5 — Nenhuma alteração necessária em Code.gs ou Response.gs
 
-No editor do Apps Script: **Implantar → Gerenciar implantações → Editar (ícone de lápis) →
-Versão: Nova versão → Implantar**. Sem esse passo, as alterações no código não entram em vigor na
-URL pública já publicada.
+Esses dois arquivos são agnósticos à estrutura de dados.
 
-## Passo 6 — Atualizar o frontend
+## Passo 6 — Publicar nova versão
 
-Embora este guia trate apenas do backend, o frontend (formulário, tabela, modelos TypeScript)
-também precisa conhecer a nova coluna para exibi-la e permitir seu preenchimento. Veja o guia
-completo em [Frontend → Adicionar uma nova coluna](../frontend/adicionar-coluna.md).
+**Implantar → Gerenciar implantações → Editar (ícone de lápis) → Versão: Nova versão →
+Implantar.** Sem esse passo, as alterações no código não entram em vigor na URL já publicada.
+
+## Passo 7 — Atualizar o frontend
+
+Veja o guia completo em [Frontend → Adicionar uma nova coluna](../frontend/adicionar-coluna.md).
 
 ---
 
@@ -80,7 +77,8 @@ completo em [Frontend → Adicionar uma nova coluna](../frontend/adicionar-colun
 |---|---|---|
 | 1 | Planilha (Google Sheets) | ✅ Sim |
 | 2 | `Config.gs` | ✅ Sim |
-| 3 | `Validation.gs` | ⚠️ Só em casos especiais |
-| 4 | `Code.gs` / `Response.gs` | ❌ Nunca |
-| 5 | Nova implantação | ✅ Sim |
-| 6 | Frontend | ✅ Sim (se o campo precisa ser visível/editável) |
+| 3 | `Validation.gs` | ⚠️ Só em casos especiais (lista fixa de valores) |
+| 4 | `QaService.gs` | ⚠️ Só se o campo for calculado, não digitado |
+| 5 | `Code.gs` / `Response.gs` | ❌ Nunca |
+| 6 | Nova implantação | ✅ Sim |
+| 7 | Frontend | ✅ Sim (se o campo precisa ser visível/editável) |

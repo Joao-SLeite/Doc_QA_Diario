@@ -1,9 +1,7 @@
 # Code.gs — Endpoints da API
 
-Ponto de entrada exigido pelo Google Apps Script ao publicar o projeto como Web App. Contém apenas
-dois handlers, ambos protegidos por `try/catch`: qualquer exceção não tratada nas camadas
-inferiores é convertida em uma resposta de erro HTTP 500 (no corpo JSON), em vez de quebrar a
-execução silenciosamente.
+Ponto de entrada exigido pelo Google Apps Script ao publicar o projeto como Web App. Contém
+apenas dois handlers, ambos protegidos por `try/catch`.
 
 ## `doGet(e)`
 
@@ -13,40 +11,55 @@ execução silenciosamente.
 
 ## `doPost(e)`
 
-1. Valida o token.
-2. Faz o parse do corpo (`e.postData.contents`) como JSON.
-3. Executa `validateQaRecord()`; se inválido, retorna HTTP 422.
-4. Decide entre **criação** e **edição** checando se o campo `ID` foi enviado e é válido.
-5. Chama `createQaRecord()` ou `updateQaRecord()` conforme o caso.
-
 ```javascript
 function doPost(e) {
   try {
     const params = (e && e.parameter) || {};
-    if (!isTokenValid(params)) {
-      return buildErrorResponse("Token de autenticação inválido ou ausente.", 401);
+
+    const authenticatedUser = getAuthenticatedUser(params);
+    if (!authenticatedUser) {
+      return buildErrorResponse("Token de autenticação inválido, ausente ou expirado.", 401);
     }
 
-    const record = JSON.parse(e.postData.contents);
+    if (!e.postData || !e.postData.contents) {
+      return buildErrorResponse("Corpo da requisição ausente.", 400);
+    }
+
+    let record;
+    try {
+      record = JSON.parse(e.postData.contents);
+    } catch (parseError) {
+      return buildErrorResponse("JSON inválido no corpo da requisição.", 400);
+    }
+
     const validation = validateQaRecord(record);
     if (!validation.valid) {
       return buildErrorResponse("Dados inválidos: " + validation.errors.join(" | "), 422);
     }
 
     const isEdit = record.ID !== undefined && record.ID !== null && String(record.ID).trim() !== "";
-    const result = isEdit ? updateQaRecord(record) : createQaRecord(record);
+    let result;
 
-    return buildSuccessResponse(
-      isEdit ? "Registro atualizado com sucesso." : "Registro criado com sucesso.",
-      result
-    );
+    if (isEdit) {
+      result = updateQaRecord(record, authenticatedUser);
+      return buildSuccessResponse("Registro atualizado com sucesso.", result);
+    } else {
+      result = createQaRecord(record, authenticatedUser);
+      return buildSuccessResponse("Registro criado com sucesso.", result);
+    }
+
   } catch (error) {
     return buildErrorResponse("Erro ao processar a requisição POST: " + error.message, 500);
   }
 }
 ```
 
+!!! info "doPost usa getAuthenticatedUser, não isTokenValid"
+    Diferente de `doGet`, o `doPost` precisa saber **quem** está fazendo a requisição — não só se
+    o token é válido — porque `createQaRecord`/`updateQaRecord` usam `authenticatedUser.fullName`
+    para preencher `Responsável` automaticamente. Por isso chama `getAuthenticatedUser(params)`
+    diretamente, em vez de `isTokenValid(params)`.
+
 !!! info "Um único endpoint para criar e editar"
     A decisão entre criar ou editar é inteiramente baseada na presença do campo `ID` no corpo da
-    requisição — não existem endpoints HTTP separados (não há distinção entre "POST /create" e
-    "POST /update"; ambos usam o mesmo endpoint POST).
+    requisição — não existem endpoints HTTP separados.

@@ -28,3 +28,10 @@ yarn dev
 !!! tip "Ordem recomendada"
     Rode `tsc -b` primeiro — ele é o mais rápido e aponta exatamente qual arquivo esqueceu de ser
     atualizado, arquivo por arquivo, antes de você gastar tempo com o build completo.
+
+!!! warning "Backend também precisa de nova implantação"
+    Se a alteração envolveu `Config.gs`/`QaService.gs`/`Validation.gs` do backend do QA Diário,
+    ou qualquer arquivo da [API de Autenticação](../auth-api/index.md), lembre de publicar uma
+    **nova versão** de cada projeto Apps Script alterado (Implantar → Gerenciar implantações →
+    Editar → Nova versão) — o frontend validado aqui não adianta nada se o backend ainda estiver
+    rodando a versão antiga.

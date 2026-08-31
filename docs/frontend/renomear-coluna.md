@@ -1,65 +1,62 @@
 # Como Renomear uma Coluna Existente
 
-Cenário: a coluna que hoje se chama `"Pressão Gás (psi)"` vai passar a se chamar `"Pressão do Gás
-(psi)"` — tanto na planilha quanto no backend ([Config.gs](../backend/config.md)). O frontend
-precisa acompanhar essa mudança nos mesmos pontos.
+Cenário: a coluna que hoje se chama `"Pessão do Gás SF6"` vai passar a se chamar `"Pressão do Gás
+SF6"` (corrigindo a grafia) — tanto na planilha quanto no backend
+([Config.gs](../backend/config.md)). O frontend precisa acompanhar essa mudança nos mesmos
+pontos.
 
 ## Passo 1 — `models/Qa.ts`
 
+Essa coluna aparece nas **duas** interfaces (é digitada pelo usuário e devolvida sem
+transformação):
+
 ```typescript
-// Antes
-"Pressão Gás (psi)": number;
+// QaRecord e QaInputFields — Antes
+"Pessão do Gás SF6": number;
 
 // Depois
-"Pressão do Gás (psi)": number;
+"Pressão do Gás SF6": number;
 ```
 
 ## Passo 2 — `schemas/qa.schema.ts`
 
 ```typescript
 // Antes
-"Pressão Gás (psi)": numericField,
+"Pessão do Gás SF6": numericField,
 
 // Depois
-"Pressão do Gás (psi)": numericField,
+"Pressão do Gás SF6": numericField,
 ```
 
 ## Passo 3 — `pages/QaForm/QaForm.tsx`
 
-Três pontos dentro do mesmo arquivo: o preenchimento em modo de edição (dentro do `reset({...})`),
-o `register()` do input, e a referência ao erro:
-
 ```typescript
-// dentro do reset({...}) dos dados de edição
-"Pressão do Gás (psi)": record["Pressão do Gás (psi)"],
-
 // no <Input .../> do formulário
-error={errors["Pressão do Gás (psi)"]?.message}
-{...register("Pressão do Gás (psi)")}
+error={errors["Pressão do Gás SF6"]?.message}
+{...register("Pressão do Gás SF6")}
 ```
+
+Esse campo não aparece no `reset()` de edição (não é um campo automático), então não há mais
+nenhum outro ponto a mudar neste arquivo.
 
 ## Passo 4 — `components/QaTable/QaTable.tsx` (se a coluna aparecer na tabela)
 
-Nesse caso específico a Pressão do Gás não é uma coluna exibida na tabela nem ordenável — então
-esse arquivo não precisaria de alteração. Se o campo renomeado **fosse** uma coluna da tabela
-(como "Temperatura (°C)"), seria necessário atualizar também o tipo `SortableColumn`, o array
-`COLUMNS` local do componente e a célula `{record["..."]}`.
+Hoje `"Pessão do Gás SF6"` não é uma coluna exibida na tabela — então não precisaria de alteração
+aqui. Se fosse uma coluna exibida (como `"Temperatura Sala"`), seria necessário atualizar também
+o tipo `SortableColumn` e a célula correspondente.
 
 ## Passo 5 — `pages/Dashboard/Dashboard.tsx` (se o campo aparecer em um Card)
 
-```typescript
+```tsx
 // Antes
-<Card label="Pressão do Gás" value={formatNumber(last?.["Pressão Gás (psi)"], 0)} unit="psi" />
+<Card label="Pessão do Gás SF6" value={formatNumber(last?.["Pessão do Gás SF6"], 1)} unit="psi" />
 
 // Depois
-<Card label="Pressão do Gás" value={formatNumber(last?.["Pressão do Gás (psi)"], 0)} unit="psi" />
+<Card label="Pressão do Gás SF6" value={formatNumber(last?.["Pressão do Gás SF6"], 1)} unit="psi" />
 ```
 
-!!! info "O label é independente do nome interno"
-    Note que o `label` (texto visível na tela) é independente do nome interno do campo — só
-    precisa ser atualizado se você também quiser mudar o que aparece visualmente para o usuário.
+O `label` (texto visível) é independente do nome interno do campo.
 
 ## Checklist final
 
-Depois de aplicar as mudanças, siga o [Checklist de Validação](checklist.md) antes de considerar a
-alteração concluída.
+Depois de aplicar as mudanças, siga o [Checklist de Validação](checklist.md).

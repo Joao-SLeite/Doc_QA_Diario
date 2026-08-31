@@ -1,57 +1,53 @@
 # Como Adicionar uma Nova Coluna
 
-Cenário: nova coluna **"Dose de Referência (cGy)"**, numérica, adicionada na planilha e já
-propagada no backend ([Config.gs → COLUMNS e NUMERIC_COLUMNS](../backend/adicionar-coluna.md)).
-Veja o roteiro completo no frontend, camada por camada.
+Cenário: nova coluna **"Dose de Referência (cGy)"**, numérica, obrigatória para todo
+equipamento, já propagada no backend
+([Config.gs → COLUMNS e NUMERIC_COLUMNS](../backend/adicionar-coluna.md)).
 
 ## Passo 1 — `models/Qa.ts`
 
-Adicione a propriedade na interface, com o tipo correspondente:
+Adicione em **`QaRecord`** (leitura) e em **`QaInputFields`** (escrita) — para a maioria dos
+campos, o nome e o tipo são os mesmos nas duas interfaces (só o isocentro tem essa assimetria):
 
-```typescript hl_lines="4"
+```typescript
 export interface QaRecord {
   // ...
-  "Pressão Gás (psi)": number;
+  "Pessão do Gás SF6": number;
   "Dose de Referência (cGy)": number;   // <- nova coluna
-  Porta: ChecklistValue;
+  Mesa: ChecklistValue;
+  // ...
+}
+
+export interface QaInputFields {
+  // ...
+  "Pessão do Gás SF6": number;
+  "Dose de Referência (cGy)": number;   // <- nova coluna
+  Mesa: ChecklistValue;
   // ...
 }
 ```
 
 ## Passo 2 — `schemas/qa.schema.ts`
 
-Adicione a regra de validação Zod. Para campo numérico, reutilize o helper `numericField` já
-existente no arquivo:
-
-```typescript hl_lines="4"
+```typescript
 export const qaSchema = z.object({
   // ...
-  "Pressão Gás (psi)": numericField,
+  "Pessão do Gás SF6": numericField,
   "Dose de Referência (cGy)": numericField,   // <- nova coluna
-  Porta: checklistSchema,
+  Mesa: checklistSchema,
   // ...
 });
 ```
 
-Se o campo fosse um checklist OK/NOK, use `checklistSchema` no lugar de `numericField`. Se fosse
-texto livre obrigatório, use `z.string().trim().min(1, { message: MESSAGES.validation.required })`.
+Se o campo fosse condicional a um equipamento (como `"Pessão do Chiller"`), use `.superRefine()`
+seguindo o padrão já existente no arquivo — veja [Fonte da Verdade](fonte-da-verdade.md).
 
 ## Passo 3 — `pages/QaForm/QaForm.tsx`
 
-Três alterações no mesmo arquivo:
+Adicione um `<Input />` (ou `<InputSelect />`, se for lista fixa) dentro do `<fieldset>`
+apropriado:
 
-1. Dentro do `useEffect` de edição, adicionar a linha correspondente no objeto passado a
-   `reset({...})`.
-2. Adicionar um novo componente `<Input />` (ou `<InputSelect />`, se for uma lista fixa de
-   opções) dentro do bloco `<fieldset>` apropriado.
-3. Se for um item de checklist, adicionar a entrada correspondente no array `CHECKLIST_FIELDS`,
-   no topo do arquivo.
-
-```typescript
-// 1) dentro do reset({...}) de edição
-"Dose de Referência (cGy)": record["Dose de Referência (cGy)"],
-
-// 2) novo campo de input, dentro do fieldset "Parâmetros Ambientais" (por exemplo)
+```tsx
 <Input
   label="Dose de Referência (cGy) *"
   type="number"
@@ -61,37 +57,24 @@ Três alterações no mesmo arquivo:
 />
 ```
 
+Se for um item de checklist, adicione a entrada correspondente no array de checklist do topo do
+arquivo (`MECHANICAL_CHECKLIST_FIELDS`, `SAFETY_CHECKLIST_FIELDS` ou `ISO_CHECKLIST_FIELDS`,
+conforme o grupo).
+
 ## Passo 4 — `components/QaTable/QaTable.tsx` (opcional)
 
-Só é necessário se você quiser que a nova coluna apareça na tabela do Dashboard:
-
-```typescript
-type SortableColumn =
-  | "ID" | "Data" | "Equipamento" | "Responsável"
-  | "Temperatura (°C)" | "Status Geral"
-  | "Dose de Referência (cGy)";   // <- se quiser permitir ordenar por ela
-
-// dentro do <tbody>, na mesma <tr> dos outros campos:
-<td>{formatNumber(record["Dose de Referência (cGy)"], 1)}</td>
-```
+Só necessário se a nova coluna deve aparecer na tabela do Dashboard — adicione ao tipo
+`SortableColumn`, ao cabeçalho, e à célula correspondente.
 
 ## Passo 5 — `pages/Dashboard/Dashboard.tsx` (opcional)
 
-Só é necessário se você quiser um Card de indicador dedicado a esse campo no topo do Dashboard:
-
-```typescript
-<Card
-  label="Dose de Referência"
-  value={formatNumber(last?.["Dose de Referência (cGy)"], 1)}
-  unit="cGy"
-/>
+```tsx
+<Card label="Dose de Referência" value={formatNumber(last?.["Dose de Referência (cGy)"], 1)} unit="cGy" />
 ```
 
-## Passo 6 — `components/IsoTrendChart/IsoTrendChart.tsx` (só para coordenadas do isocentro)
+## Passo 6 — `components/IsoTrendChart/IsoTrendChart.tsx` (só para isocentro)
 
-Esse arquivo só precisa de alteração se a nova coluna for outra coordenada relacionada ao
-isocentro que você queira plotar no mesmo gráfico de tendência — não é o caso do exemplo de Dose
-de Referência.
+Só se a nova coluna for outra coordenada relacionada ao isocentro — não é o caso deste exemplo.
 
 ---
 
@@ -99,7 +82,7 @@ de Referência.
 
 | Passo | Arquivo | Sempre necessário? |
 |---|---|---|
-| 1 | `models/Qa.ts` | ✅ Sim |
+| 1 | `models/Qa.ts` | ✅ Sim (nas duas interfaces, exceto se envolver isocentro) |
 | 2 | `schemas/qa.schema.ts` | ✅ Sim |
 | 3 | `pages/QaForm/QaForm.tsx` | ✅ Sim |
 | 4 | `components/QaTable/QaTable.tsx` | ⚠️ Só se aparecer na tabela |
