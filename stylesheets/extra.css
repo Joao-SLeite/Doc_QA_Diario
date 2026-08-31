@@ -1,0 +1,25 @@
+/* Ajustes visuais leves sobre o tema Material padrão */
+
+:root {
+  --md-code-font: "JetBrains Mono", "Courier New", monospace;
+}
+
+.md-typeset table:not([class]) {
+  font-size: 0.72rem;
+}
+
+.md-typeset .admonition.tip {
+  border-color: #2dd4bf;
+}
+
+.md-typeset .admonition.warning {
+  border-color: #f9cd17;
+}
+
+.md-typeset code {
+  border-radius: 4px;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+}
